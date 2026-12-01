@@ -125,7 +125,7 @@
                 </div>
                 @if (sel.Role == "deelnemer")
                 {
-                    <label class="detail-label">Exclusiviteit</label>
+                    <label class="detail-label">Liever niet met</label>
                     <div class="exclusivity-chips">
                         @foreach (var partnerId in sel.ExclusiveWith)
                         {
@@ -136,7 +136,7 @@
                                 @partner.Name
                                 <button type="button" class="exclusivity-chip-remove"
                                         @onclick="() => RemoveExclusivityPair(sel.Id, pid)"
-                                        aria-label="Verwijder exclusiviteit met @partner.Name">×</button>
+                                        aria-label="Verwijder voorkeur: Liever niet met @partner.Name">×</button>
                             </span>
                         }
                         @if (!sel.ExclusiveWith.Any())
@@ -167,7 +167,7 @@
                             }
                         </datalist>
                     }
-                    <label class="detail-label">Verboden locaties</label>
+                    <label class="detail-label">Liever niet in</label>
                     <div class="exclusivity-chips">
                         @foreach (var locationId in sel.LocationRestrictions)
                         {
