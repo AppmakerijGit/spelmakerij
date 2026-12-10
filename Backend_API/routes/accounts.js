@@ -4,6 +4,7 @@ import {
   getAccounts,
   createAccount,
   updateAccount,
+  updatePassword,
   updateEditorEnabled,
   deleteAccount,
   addExclusivity,
@@ -39,6 +40,26 @@ router.post('/', authenticate, requireRole('admin'), async (req, res) => {
     const status = err.status || 500;
     const message = status === 500 ? 'Internal server error' : err.message;
     res.status(status).json({ error: message, details: err.message });
+  }
+});
+
+router.put('/me/password', authenticate, async (req, res) => {
+  try {
+    const userId = Number(req.user.sub);
+    const { password } = req.body;
+    if (!Number.isInteger(userId) || userId <= 0) {
+      return res.status(401).json({ error: 'Invalid authenticated user' });
+    }
+    if (typeof password !== 'string' || password.trim().length === 0) {
+      return res.status(400).json({ error: 'A non-empty password is required' });
+    }
+
+    const updated = await updatePassword(userId, password);
+    if (!updated) return res.status(404).json({ error: 'Account not found' });
+    res.sendStatus(204);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Internal server error' });
   }
 });
 

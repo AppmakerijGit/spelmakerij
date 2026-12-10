@@ -68,6 +68,12 @@
                             <button class="nav-ziek-btn" type="button" @onclick="OpenAbsenceModal">
                                 Absentie melden
                             </button>
+                            @if (Auth.CurrentUser?.Role == "deelnemer") {
+                            <button class="nav-ziek-btn" type="button" @onclick="OpenChangePasswordModal">
+                                Wachtwoord Wijzigen
+                            </button>
+                            }
+            
             
                             <button class="nav-logout-btn" type="button" @onclick="DoLogout">
                                 Uitloggen
@@ -121,6 +127,7 @@
     private DateOnly? _absFrom;
     private DateOnly? _absTo;
     private string _absReason = "";
+    private string _editPassword = "";
     private List<Account> _absAccounts = [];
     private int? _absSelectedAccountId;
     private List<Absence> _existingAbsences = [];
@@ -217,5 +224,35 @@
         </div>
         <textarea class="modal-input abs-reason-textarea" @bind="_absReason"
                   placeholder="Notities..." rows="3"></textarea>
+    };
+    
+
+    private async Task OpenChangePasswordModal()
+    {
+        _editPassword = "";
+
+        Modal.Open(new ModalOptions(
+            Title: "Wachtwoord Vernaderen",
+            HideInput: true,
+            ConfirmLabel: "Opslaan",
+            Extra: BuildChangePasswordExtra(),
+            OnConfirm: async _ =>
+            {
+                if (Auth.CurrentUser is null) { Toast.Show("Niet ingelogd"); return; }
+                if (string.IsNullOrWhiteSpace(_editPassword)) { Toast.Show("Vul een wachtwoord in"); return; }
+
+                await AccountService.ChangeOwnPassword(_editPassword);
+                Modal.Close();
+                Toast.Show("Wachtwoord veranderd");
+            }
+        ));
+    }
+
+    private RenderFragment BuildChangePasswordExtra() => __builder =>
+    {
+        <div class="modal-user-info">Wachtwoord wijzigen voor: <strong>@Auth.CurrentUser?.Name</strong></div>
+        <span>Nieuw wachtwoord:</span>
+        <input type="password" class="modal-input abs-reason-textarea" @bind="_editPassword"
+               placeholder="Nieuw wachtwoord" autocomplete="new-password" />
     };
 }

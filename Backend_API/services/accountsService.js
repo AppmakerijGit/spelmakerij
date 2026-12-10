@@ -154,6 +154,15 @@ export async function updateAccount(id, updates) {
   return normalizeAccount(rows[0] ?? null);
 }
 
+export async function updatePassword(id, password) {
+  const passwordHash = await bcrypt.hash(password, 10);
+  const [result] = await pool.query(
+    'UPDATE users SET password_hash = ? WHERE id = ?',
+    [passwordHash, id]
+  );
+  return result.affectedRows > 0;
+}
+
 export async function updateEditorEnabled(id, enabled) {
   const [result] = await pool.query('UPDATE users SET editor_enabled = ? WHERE id = ?', [enabled, id]);
   return result.affectedRows > 0;
