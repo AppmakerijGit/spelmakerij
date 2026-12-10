@@ -29,6 +29,12 @@ public class AccountService
         response.EnsureSuccessStatusCode();
     }
 
+    public async Task ChangeOwnPassword(string password)
+    {
+        var response = await _http.PutAsJsonAsync("accounts/me/password", new { password });
+        response.EnsureSuccessStatusCode();
+    }
+
     public async Task UpdateEditorEnabled(int accountId, bool enabled)
     {
         var response = await _http.PutAsJsonAsync($"accounts/{accountId}/editor", new { enabled });
