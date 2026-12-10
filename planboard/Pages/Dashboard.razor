@@ -17,7 +17,7 @@
         <div class="dashboard-top">
             <div class="dashboard-top-left">
                 <div class="stat-card purple">
-                    <div class="stat-number">@(_ziekCount + _vakantieCount)</div>
+                    <div class="stat-number">@(_ziekCount + _vakantieCount + _andersCount)</div>
                     <div class="stat-label">afwezig</div>
                 </div>
                 <div class="afmeldingen-panel">
@@ -221,6 +221,7 @@
     private List<Absence> _todayAbsences => _weekData.FirstOrDefault(d => d.Date == _selectedDate)?.Absences ?? [];
     private int _ziekCount => _todayAbsences.Count(a => a.Type == "ziek");
     private int _vakantieCount => _todayAbsences.Count(a => a.Type == "vakantie");
+    private int _andersCount => _todayAbsences.Count(a => a.Type == "anders");
 
     private TagDrag? _tagDrag;
     private CardDrag? _cardDrag;

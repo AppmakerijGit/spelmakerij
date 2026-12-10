@@ -123,7 +123,40 @@
         <div class="agenda-body">
             <aside class="expected-panel" aria-label="Verwachte deelnemers">
                 <div class="hide-div-title">
-                    <span>Verwachte aanwezigen</span>
+                    @if (_filterExpected == 1)
+                    {
+                    <span>Vandaag verwacht</span>
+                    }
+                    else if (_filterExpected == 2)
+                    {
+                        <span>Andere dagen verwacht</span>
+                    }
+                    else if (_filterExpected == 0)
+                    {
+                        <span>Alle dagen</span>
+                    }
+                    else
+                    {
+                        <span>Foute filter waarde</span>
+                    }
+                        @if (_filterExpected == 1)
+                        {
+                        <button type="button" class="filter-on-off-button" @onclick="() => {_filterExpected = 2;}" @onclick:stopPropagation>
+                            <span class="filter-on-expected" role="img" aria-label="Filter op aanwezigen"></span>
+                        </button>
+                        }
+                        else if (_filterExpected == 2)
+                        {
+                        <button type="button" class="filter-on-off-button" @onclick="() => {_filterExpected = 0;}" @onclick:stopPropagation>
+                            <span class="filter-on-unexpected" role="img" aria-label="Filter op afwezigen"></span>
+                        </button>
+                        }
+                        else if (_filterExpected == 0)
+                        {
+                        <button type="button" class="filter-on-off-button" @onclick="() => {_filterExpected = 1;}" @onclick:stopPropagation>
+                            <span class="filter-off" role="img" aria-label="Alle (Geen filters)"></span>
+                        </button>
+                        }
                     <button type="button" class="hide-show-button" @onclick="() => {_hideExpected = !_hideExpected;}" @onclick:stopPropagation>
                         @if (_hideExpected)
                         {
@@ -135,17 +168,26 @@
                         }
                     </button>
                 </div>
+                <div class="expected-accounts-search-wrap">
+                    <svg class="expected-accounts-search-icon" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input class="expected-accounts-search" type="text" placeholder="Zoeken..."
+                       @bind="_expectedSearch" @bind:event="oninput" />
+                </div>
                 <div class="bs-divider"></div>
-                <section class="expected-location @(_hideExpected ? "hidden" : "")">
+                <section class="expected-location @(_hideExpected || !CurrentParticipants.Any() ? "hidden" : "")">
                     <div class="expected-panel-title">
-                        Verwachte deelnemers
+                        <span>Deelnemers</span>
                         @if (_activeSlot != null)
                         {
                             <span class="active-slot-indicator">(@_slotTimes[_activeSlot.Value].PeriodLabel)</span>
                         }
                     </div>
                     <div class="expected-list">
-                        @foreach (var participant in ExpectedParticipants)
+                        @foreach (var participant in CurrentParticipants)
                         {
                             var pName = participant.Name;
                             var pDragType = "client";
@@ -153,28 +195,30 @@
                                 ? IsParticipantScheduledInActiveSlot(participant.Name)
                                 : IsParticipantScheduledAnywhere(participant.Name);
                             <span class="expected-person @(scheduled ? "scheduled" : "missing") @(IsOwnName(participant.Name) ? "own-name" : "")"
-                                  draggable="@(!IsPastDay ? "true" : "false")"
-                                  @ondragstart="() => StartPanelDrag(pDragType, pName)"
-                                  @ondragend="EndPanelDrag">
-                                @participant.Name
+                                      draggable="@(!IsPastDay ? "true" : "false")"
+                                      @ondragstart="() => StartPanelDrag(pDragType, pName)"
+                                      @ondragend="EndPanelDrag">
+                                <span class="expected-person-name">
+                                    @participant.Name
+                                </span>
                                 @if (scheduled)
                                 {
-                                    <small>Ingepland</small>
+                                    <span class="scheduled-status">Ingepland</span>
                                 }
                             </span>
                         }
                     </div>
                 </section>
 
-                <section class="expected-location @(_hideExpected ? "hidden" : "")">
+                <section class="expected-location @(_hideExpected|| !CurrentSupervisors.Any() ? "hidden" : "")">
                     <div class="expected-panel-title">
-                        Verwachte begeleiders
+                        <span>Begeleiders</span>
                         @if (_activeSlot != null)
                         {
                             <span class="active-slot-indicator">(@_slotTimes[_activeSlot.Value].PeriodLabel)</span>
                         }</div>
                     <div class="expected-list">
-                        @foreach (var supervisor in AvailableSupervisors)
+                        @foreach (var supervisor in CurrentSupervisors)
                         {
                             var sName = supervisor.Name;
                             var sDragType = "supervisor";
@@ -182,13 +226,15 @@
                                 ? IsSupervisorScheduledAtTime(supervisor.Name, _activeSlot.Value)
                                 : IsSupervisorScheduledAnywhere(supervisor.Name);
                             <span class="expected-person @(scheduledSup ? "scheduled" : "missing") @(IsOwnName(supervisor.Name) ? "own-name" : "")"
-                                  draggable="@(!IsPastDay ? "true" : "false")"
-                                  @ondragstart="() => StartPanelDrag(sDragType, sName)"
-                                  @ondragend="EndPanelDrag">
-                                @supervisor.Name
+                                      draggable="@(!IsPastDay ? "true" : "false")"
+                                      @ondragstart="() => StartPanelDrag(sDragType, sName)"
+                                      @ondragend="EndPanelDrag">
+                                <span class="expected-person-name">
+                                    @supervisor.Name
+                                </span>
                                 @if (scheduledSup)
                                 {
-                                    <small>Ingepland</small>
+                                    <span class="scheduled-status">Ingepland</span>
                                 }
                             </span>
                         }
@@ -416,7 +462,7 @@
                 <div class="builder-panel">
                     @if (_builderData is not null)
                     {
-                        @RenderBuilderSection("Spellen", "spellen", _builderData.Spellen)
+                        @RenderBuilderSection("Spellen", "spellen", FilteredSidebarGames)
                         @RenderBuilderSection("Locaties", "locaties", _builderData.Locaties)
                     }
                 </div>
@@ -426,6 +472,54 @@
 </div>
 
 @code {
+    private List<BuilderItem> FilteredSidebarGames {
+        get {
+            if (_builderData is null)
+            return [];
+
+            if (_builderData.Spellen is null)
+            return [];
+
+            if (string.IsNullOrEmpty(_sidebarGamesSearch))
+            return _builderData.Spellen;
+
+            return _builderData.Spellen.Where(builderItem => string.IsNullOrEmpty(_sidebarGamesSearch) || builderItem.Name.Contains(_sidebarGamesSearch, StringComparison.OrdinalIgnoreCase)).ToList();
+        }
+    }
+    private string _sidebarGamesSearch = "";
+    private List<BuilderItem> FilteredComposerGames {
+        get {
+            if (_builderData is null)
+            return [];
+
+            if (_builderData.Spellen is null)
+            return [];
+
+            if (string.IsNullOrEmpty(_composerGamesSearch))
+            return _builderData.Spellen;
+
+            return _builderData.Spellen.Where(builderItem => string.IsNullOrEmpty(_composerGamesSearch) || builderItem.Name.Contains(_composerGamesSearch, StringComparison.OrdinalIgnoreCase)).ToList();
+        }
+    }
+    private string _composerGamesSearch = "";
+    private string _expectedSearch = "";
+    private string _composerParticipantSearch = "";
+    private string _composerSupervisorsSearch = "";
+    private int _filterExpected = 0;
+    private IEnumerable<Account> CurrentSupervisors => _filterExpected switch
+    {
+        1 => AvailableFilteredSupervisors,
+        2 => UnavailableFilteredSupervisors,
+        _ => AllFilteredSupervisors
+    };
+
+    private IEnumerable<Account> CurrentParticipants => _filterExpected switch
+    {
+        1 => AvailableFilteredParticipants,
+        2 => UnavailableFilteredParticipants,
+        _ => AllFilteredParticipants
+    };
+
     private bool _hideExpected;
     private bool _hideGames;
     private bool _hideLocations;
@@ -641,20 +735,39 @@
         return slots[_activeSlot.Value];
     }
 
-    private IEnumerable<Account> AvailableParticipants =>
+    private IEnumerable<Account> AllParticipants =>
+        _accounts
+            .Where(account => account is { Role: "deelnemer", Active: true });
+    private IEnumerable<Account> AllFilteredParticipants =>
+        _accounts
+            .Where(account => account is { Role: "deelnemer", Active: true })
+            .Where(account => string.IsNullOrEmpty(_expectedSearch) || account.Name.Contains(_expectedSearch, StringComparison.OrdinalIgnoreCase));
+    private IEnumerable<Account> AvailableFilteredParticipants =>
         _accounts
             .Where(account => account is { Role: "deelnemer", Active: true })
             .Where(participant => !_selectedDateAbsences.Any(absence =>
                 string.Equals(absence.Name, participant.Name, StringComparison.OrdinalIgnoreCase)))
             .Where(IsAvailableOnSelectedDay)
-            .Where(IsAvailableInActiveSlot);
+            .Where(IsAvailableInActiveSlot)
+            .Where(account => string.IsNullOrEmpty(_expectedSearch) || account.Name.Contains(_expectedSearch, StringComparison.OrdinalIgnoreCase));
 
-    private IEnumerable<Account> ExpectedParticipants =>
-        _accounts.Where(account => account is { Role: "deelnemer", Active: true } &&
-                                    !_selectedDateAbsences.Any(absence =>
-                                        string.Equals(absence.Name, account.Name, StringComparison.OrdinalIgnoreCase)))
-            .Where(IsAvailableOnSelectedDay)
-            .Where(IsAvailableInActiveSlot);
+    private IEnumerable<Account> UnavailableFilteredParticipants =>
+        _accounts
+            .Where(account => account is { Role: "deelnemer", Active: true })
+            .Where(account =>
+                !_selectedDateAbsences.Any(absence =>
+                    string.Equals(absence.Name, account.Name, StringComparison.OrdinalIgnoreCase))
+                || !IsAvailableOnSelectedDay(account)
+                || !IsAvailableInActiveSlot(account))
+            .Where(account => string.IsNullOrEmpty(_expectedSearch) || account.Name.Contains(_expectedSearch, StringComparison.OrdinalIgnoreCase));
+
+    private IEnumerable<Account> AllFilteredComposerParticipants =>
+        _accounts
+            .Where(account => account is { Role: "deelnemer", Active: true })
+            .Where(account =>
+                !_selectedDateAbsences.Any(absence =>
+                    string.Equals(absence.Name, account.Name, StringComparison.OrdinalIgnoreCase)))
+            .Where(account => string.IsNullOrEmpty(_composerParticipantSearch) || account.Name.Contains(_composerParticipantSearch, StringComparison.OrdinalIgnoreCase));
 
     private bool IsParticipantScheduledInActiveSlot(string participantName)
     {
@@ -662,20 +775,36 @@
         return IsParticipantScheduledAtTime(participantName, _activeSlot.Value);
     }
 
-    private IEnumerable<Account> AvailableSupervisors =>
+    private IEnumerable<Account> AllSupervisors =>
+        _accounts.Where(account => account is { Active: true } && (account.Role == "admin" || account.Role == "vrijwilliger"));
+    private IEnumerable<Account> AllFilteredSupervisors =>
         _accounts.Where(account => account is { Active: true } && (account.Role == "admin" || account.Role == "vrijwilliger"))
-            .Where(supervisor => !_selectedDateAbsences.Any(absence =>
-                string.Equals(absence.Name, supervisor.Name, StringComparison.OrdinalIgnoreCase)))
+            .Where(account => string.IsNullOrEmpty(_expectedSearch) || account.Name.Contains(_expectedSearch, StringComparison.OrdinalIgnoreCase));
+    private IEnumerable<Account> AvailableFilteredSupervisors =>
+        _accounts.Where(account => account is { Active: true } && (account.Role == "admin" || account.Role == "vrijwilliger"))
+            .Where(account => !_selectedDateAbsences.Any(absence =>
+                string.Equals(absence.Name, account.Name, StringComparison.OrdinalIgnoreCase)))
             .Where(IsAvailableOnSelectedDay)
-            .Where(IsAvailableInActiveSlot);
+            .Where(IsAvailableInActiveSlot)
+            .Where(account => string.IsNullOrEmpty(_expectedSearch) || account.Name.Contains(_expectedSearch, StringComparison.OrdinalIgnoreCase));
+    private IEnumerable<Account> UnavailableFilteredSupervisors =>
+        _accounts.Where(account => account is { Active: true } && (account.Role == "admin" || account.Role == "vrijwilliger"))
+            .Where(account =>
+                !_selectedDateAbsences.Any(absence =>
+                    string.Equals(absence.Name, account.Name, StringComparison.OrdinalIgnoreCase))
+                || !IsAvailableOnSelectedDay(account)
+                || !IsAvailableInActiveSlot(account))
+            .Where(account => string.IsNullOrEmpty(_expectedSearch) || account.Name.Contains(_expectedSearch, StringComparison.OrdinalIgnoreCase));
+    private IEnumerable<Account> AllFilteredComposerSupervisors =>
+        _accounts.Where(account => account is { Active: true } && (account.Role == "admin" || account.Role == "vrijwilliger"))
+            .Where(account =>
+                !_selectedDateAbsences.Any(absence =>
+                    string.Equals(absence.Name, account.Name, StringComparison.OrdinalIgnoreCase)))
+            .Where(account => string.IsNullOrEmpty(_composerSupervisorsSearch) || account.Name.Contains(_composerSupervisorsSearch, StringComparison.OrdinalIgnoreCase));
 
     private bool IsAbsentOnSelectedDay(string name) =>
         _selectedDateAbsences.Any(absence =>
             string.Equals(absence.Name, name, StringComparison.OrdinalIgnoreCase));
-
-    private IEnumerable<Absence> UnavailableParticipants =>
-        _selectedDateAbsences
-            .OrderBy(absence => absence.Name, StringComparer.OrdinalIgnoreCase);
 
     private IEnumerable<AbsenceSummary> AbsenceSummaries =>
         _selectedDateAbsences
@@ -1268,29 +1397,17 @@
 
     private async Task SaveActivityFromComposer(string location, int slotIdx)
     {
-        var selectedGame = _builderData?.Spellen.FirstOrDefault(game => game.Id == _draftGameId);
-        if (selectedGame is null)
-        {
-            _activityValidationMessage = "Selecteer eerst een spel";
-            return;
-        }
-
-        var selectedSupers = AvailableSupervisors
+        var selectedSupers = AllSupervisors
             .Where(supervisor => _draftSupervisorIds.Contains(supervisor.Id))
             .Select(supervisor => new Supervisor { Name = supervisor.Name, Type = supervisor.Type })
             .ToList();
-        if (!selectedSupers.Any())
-        {
-            _activityValidationMessage = "Selecteer minimaal een begeleider";
-            return;
-        }
-
-        var selectedParticipants = AvailableParticipants
+        var selectedParticipants = AllParticipants
             .Where(participant => _draftParticipantIds.Contains(participant.Id))
             .ToList();
-        if (!selectedParticipants.Any())
+        if (!selectedParticipants.Any() && !selectedSupers.Any())
         {
-            _activityValidationMessage = "Selecteer minimaal een deelnemer";
+            _activityValidationMessage = "Selecteer minimaal een persoon";
+            @* Selecteer minimaal een deelnemer *@
             return;
         }
 
@@ -1320,15 +1437,26 @@
             Toast.Show(_activityValidationMessage);
             return;
         }
-
-        var newCard = new SlotCard
+        SlotCard newCard;
+        var selectedGame = _builderData?.Spellen.FirstOrDefault(game => game.Id == _draftGameId);
+        if (selectedGame is null){
+            newCard = new SlotCard
+        {
+            Title = "Anders",
+            Location = location,
+            Clients = selectedParticipants.Select(participant => participant.Name).ToList(),
+            Supers = selectedSupers
+        };
+        } else
+        {
+            newCard = new SlotCard
         {
             Title = selectedGame.Name,
             Location = location,
             Clients = selectedParticipants.Select(participant => participant.Name).ToList(),
             Supers = selectedSupers
         };
-
+        }
         if (editInfo is { } edit)
         {
             _slots[slotIdx][edit.CardIndex] = newCard;
@@ -1440,8 +1568,8 @@
     private void OpenPublishConfirmation()
     {
         if (IsPastDay) return;
-        _publishHour = 7;
-        _publishMinute = 0;
+        _publishHour = 9;
+        _publishMinute = 30;
         Modal.Open(new ModalOptions(
             Title: "Zeker weten?",
             ConfirmLabel: "Publiceer",
@@ -1494,10 +1622,19 @@
                 <button class="composer-close-btn" type="button" @onclick="CloseActivityComposer" aria-label="Venster sluiten">x</button>
             </div>
 
-            <section class="composer-section">
+            <section class="composer-section composer-section-games">
                 <div class="composer-label">Spel</div>
+                <div class="composer-games-search-wrap">
+                    <svg class="composer-games-search-icon" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input class="composer-games-search" type="text" placeholder="Spel Zoeken..."
+                       @bind="_composerGamesSearch" @bind:event="oninput" />
+                </div>
                 <div class="composer-chip-list">
-                    @foreach (var game in _builderData?.Spellen ?? [])
+                    @foreach (var game in FilteredComposerGames ?? [])
                     {
                         var selected = _draftGameId == game.Id;
                         <button class="composer-chip game @(selected ? "selected" : "")"
@@ -1506,11 +1643,22 @@
                     }
                 </div>
             </section>
-
+            <div class="composer-divider"></div>
             <section class="composer-section">
                 <div class="composer-label">Begeleiders</div>
+
+                <div class="composer-accounts-search-wrap">
+                    <svg class="composer-accounts-search-icon" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input class="composer-accounts-search" type="text" placeholder="Begeleider Zoeken..."
+                       @bind="_composerSupervisorsSearch" @bind:event="oninput" />
+                </div>
+
                 <div class="composer-chip-list">
-                    @foreach (var supervisor in AvailableSupervisors)
+                    @foreach (var supervisor in AllFilteredComposerSupervisors)
                     {
                         var selected = _draftSupervisorIds.Contains(supervisor.Id);
                         var isBeingDraggedSup = _pendingTagDrag is { Type: "supervisor" } pds &&
@@ -1537,8 +1685,19 @@
 
             <section class="composer-section">
                 <div class="composer-label">Deelnemers</div>
+
+                <div class="composer-accounts-search-wrap">
+                    <svg class="composer-accounts-search-icon" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input class="composer-accounts-search" type="text" placeholder="Deelnemer Zoeken..."
+                       @bind="_composerParticipantSearch" @bind:event="oninput" />
+                </div>
+
                 <div class="composer-chip-list scroll">
-                    @foreach (var participant in AvailableParticipants)
+                    @foreach (var participant in AllFilteredComposerParticipants)
                     {
                         var selected = _draftParticipantIds.Contains(participant.Id);
                         var isBeingDraggedClient = _pendingTagDrag is { Type: "client" } pdc &&
@@ -1806,6 +1965,18 @@
                     }
                     <button class="bs-add" type="button" @onclick="() => AddBuilderItem(category)">+</button>
                 </div>
+                @if (category=="spellen")
+                {
+                    <div class="sidebar-games-search-wrap @(_hideGames ? "hidden" : "")">
+                        <svg class="sidebar-games-search-icon" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input class="sidebar-games-search" type="text" placeholder="Zoeken..."
+                           @bind="_sidebarGamesSearch" @bind:event="oninput" />
+                    </div>
+                }
                 <div class="bs-divider"></div>
                 <div class="card @((category == "spellen" ? _hideGames : category == "locaties" ? _hideLocations : false) ? "hidden" : "")">
                     @foreach (var item in items)
