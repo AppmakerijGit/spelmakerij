@@ -744,9 +744,9 @@
             .Where(account => string.IsNullOrEmpty(_expectedSearch) || account.Name.Contains(_expectedSearch, StringComparison.OrdinalIgnoreCase));
     private IEnumerable<Account> AvailableFilteredParticipants =>
         _accounts
-            .Where(account => account is { Role: "deelnemer", Active: true })
-            .Where(participant => !_selectedDateAbsences.Any(absence =>
-                string.Equals(absence.Name, participant.Name, StringComparison.OrdinalIgnoreCase)))
+            .Where(account => account is { Role: "deelnemer", Active: true } &&
+             !_selectedDateAbsences.Any(absence =>
+                string.Equals(absence.Name, account.Name, StringComparison.OrdinalIgnoreCase)))
             .Where(IsAvailableOnSelectedDay)
             .Where(IsAvailableInActiveSlot)
             .Where(account => string.IsNullOrEmpty(_expectedSearch) || account.Name.Contains(_expectedSearch, StringComparison.OrdinalIgnoreCase));
@@ -781,8 +781,8 @@
         _accounts.Where(account => account is { Active: true } && (account.Role == "admin" || account.Role == "vrijwilliger"))
             .Where(account => string.IsNullOrEmpty(_expectedSearch) || account.Name.Contains(_expectedSearch, StringComparison.OrdinalIgnoreCase));
     private IEnumerable<Account> AvailableFilteredSupervisors =>
-        _accounts.Where(account => account is { Active: true } && (account.Role == "admin" || account.Role == "vrijwilliger"))
-            .Where(account => !_selectedDateAbsences.Any(absence =>
+        _accounts.Where(account => account is { Active: true } && (account.Role == "admin" || account.Role == "vrijwilliger") &&
+             !_selectedDateAbsences.Any(absence =>
                 string.Equals(absence.Name, account.Name, StringComparison.OrdinalIgnoreCase)))
             .Where(IsAvailableOnSelectedDay)
             .Where(IsAvailableInActiveSlot)
@@ -1658,7 +1658,7 @@
                 </div>
 
                 <div class="composer-chip-list">
-                    @foreach (var supervisor in AllFilteredComposerSupervisors)
+                    @foreach (var supervisor in AvailableFilteredSupervisors)
                     {
                         var selected = _draftSupervisorIds.Contains(supervisor.Id);
                         var isBeingDraggedSup = _pendingTagDrag is { Type: "supervisor" } pds &&
@@ -1697,7 +1697,7 @@
                 </div>
 
                 <div class="composer-chip-list scroll">
-                    @foreach (var participant in AllFilteredComposerParticipants)
+                    @foreach (var participant in AvailableFilteredParticipants)
                     {
                         var selected = _draftParticipantIds.Contains(participant.Id);
                         var isBeingDraggedClient = _pendingTagDrag is { Type: "client" } pdc &&
