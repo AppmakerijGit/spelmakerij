@@ -68,7 +68,7 @@
                             <button class="nav-ziek-btn" type="button" @onclick="OpenAbsenceModal">
                                 Absentie melden
                             </button>
-                            @if (Auth.CurrentUser?.Role == "deelnemer") {
+                            @if (Auth.CurrentUser?.Role is "deelnemer" or "vrijwilliger") {
                             <button class="nav-ziek-btn" type="button" @onclick="OpenChangePasswordModal">
                                 Wachtwoord Wijzigen
                             </button>
