@@ -425,7 +425,7 @@
                                                 </svg>
                                             </button>
                                             <button class="card-delete-btn" type="button"
-                                                    @onclick="() => DeleteCard(slotIdx, cardIdx)"
+                                                    @onclick="() => DeleteCardConfirmDialog(slotIdx, cardIdx)"
                                                     @onclick:stopPropagation
                                                     aria-label="Verwijder planning">
                                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
@@ -1513,6 +1513,20 @@
     {
         if (!_draftParticipantIds.Add(participantId))
             _draftParticipantIds.Remove(participantId);
+    }
+
+    private async Task DeleteCardConfirmDialog(int id)
+    {
+        Modal.Open(new ModalOptions(
+            Title: $"Weet je zeker dat je de activiteit wilt verwijderen?",
+            HideInput: true,
+            ConfirmLabel: "Verwijderen",
+            OnConfirm: async name =>
+            {
+                await Deletecard(id);
+                Modal.Close();
+            }
+        ));
     }
 
     private async Task DeleteCard(int slotIdx, int cardIdx)
