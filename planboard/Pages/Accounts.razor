@@ -53,7 +53,7 @@
                                     <div class="account-actions">
                                         <button class="acc-btn delete" type="button"
                                                 title="Verwijder account"
-                                                @onclick="() => DeleteAccount(acc.Id)"
+                                                @onclick="() => DeleteAccountConfirmDialog(acc.Id)"
                                                 @onclick:stopPropagation>
                                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                                 <polyline points="3 6 5 6 21 6"></polyline>
@@ -211,7 +211,7 @@
                 }
                 <div class="detail-actions">
                     <button class="detail-save-btn" type="button" @onclick="SaveAccount">Opslaan</button>
-                    <button class="detail-delete-btn" type="button" @onclick="() => DeleteAccount(sel.Id)">Verwijderen</button>
+                    <button class="detail-delete-btn" type="button" @onclick="() => DeleteAccountConfirmDialog(sel.Id)">Verwijderen</button>
                 </div>
             }
             else
@@ -424,6 +424,19 @@
         await AccountService.RemoveLocationRestriction(accountId, locationId);
         _accounts.FirstOrDefault(a => a.Id == accountId)?.LocationRestrictions.Remove(locationId);
         StateHasChanged();
+    }
+
+    private async Task DeleteAccountConfirmDialog(int id)
+    {
+        Modal.Open(new ModalOptions(
+            Title: $"Weet je zeker dat je dit account wilt verwijderen?",
+            HideInput: true,
+            ConfirmLabel: "Verwijderen",
+            OnConfirm: async name =>
+            {
+                await DeleteAccount(id);
+            }
+        ));
     }
 
     private async Task DeleteAccount(int id)
