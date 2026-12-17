@@ -1515,7 +1515,7 @@
             _draftParticipantIds.Remove(participantId);
     }
 
-    private async Task DeleteCardConfirmDialog(int id)
+    private async Task DeleteCardConfirmDialog(int slotIdx, int cardIdx)
     {
         Modal.Open(new ModalOptions(
             Title: $"Weet je zeker dat je de activiteit wilt verwijderen?",
@@ -1523,7 +1523,7 @@
             ConfirmLabel: "Verwijderen",
             OnConfirm: async name =>
             {
-                await Deletecard(id);
+                await DeleteCard(int slotIdx, int cardIdx);
                 Modal.Close();
             }
         ));
