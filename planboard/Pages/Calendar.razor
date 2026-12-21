@@ -767,6 +767,8 @@
             .Where(account =>
                 !_selectedDateAbsences.Any(absence =>
                     string.Equals(absence.Name, account.Name, StringComparison.OrdinalIgnoreCase)))
+            .Where(IsAvailableOnSelectedDay)
+            .Where(IsAvailableInActiveSlot)
             .Where(account => string.IsNullOrEmpty(_composerParticipantSearch) || account.Name.Contains(_composerParticipantSearch, StringComparison.OrdinalIgnoreCase));
 
     private bool IsParticipantScheduledInActiveSlot(string participantName)
@@ -800,6 +802,8 @@
             .Where(account =>
                 !_selectedDateAbsences.Any(absence =>
                     string.Equals(absence.Name, account.Name, StringComparison.OrdinalIgnoreCase)))
+            .Where(IsAvailableOnSelectedDay)
+            .Where(IsAvailableInActiveSlot)
             .Where(account => string.IsNullOrEmpty(_composerSupervisorsSearch) || account.Name.Contains(_composerSupervisorsSearch, StringComparison.OrdinalIgnoreCase));
 
     private bool IsAbsentOnSelectedDay(string name) =>
@@ -1673,7 +1677,7 @@
                 </div>
 
                 <div class="composer-chip-list">
-                    @foreach (var supervisor in AvailableFilteredSupervisors)
+                    @foreach (var supervisor in AllFilteredComposerSupervisors)
                     {
                         var selected = _draftSupervisorIds.Contains(supervisor.Id);
                         var isBeingDraggedSup = _pendingTagDrag is { Type: "supervisor" } pds &&
@@ -1712,7 +1716,7 @@
                 </div>
 
                 <div class="composer-chip-list scroll">
-                    @foreach (var participant in AvailableFilteredParticipants)
+                    @foreach (var participant in AllFilteredComposerParticipants)
                     {
                         var selected = _draftParticipantIds.Contains(participant.Id);
                         var isBeingDraggedClient = _pendingTagDrag is { Type: "client" } pdc &&
