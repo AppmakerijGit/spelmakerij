@@ -435,6 +435,7 @@
             OnConfirm: async name =>
             {
                 await DeleteAccount(id);
+                Modal.Close();
             }
         ));
     }
