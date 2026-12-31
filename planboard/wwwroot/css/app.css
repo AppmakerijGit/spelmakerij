@@ -2761,6 +2761,33 @@ a {
   padding: 10px 12px 12px;
 }
 
+.matrix-corner,
+.matrix-location-header {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  background-color: #eceff2;
+}
+
+.matrix-corner::after,
+.matrix-location-header::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: -8px;
+  width: 8px;
+  height: 100%;
+  background: #ffffff;
+  pointer-events: none;
+}
+
+.matrix-location-header::after {
+  top: -2px;
+  bottom: -2px;
+  right: -10px;
+  background: #ffffff;
+}
+
 .matrix-corner {
   align-items: flex-start;
   display: flex;
